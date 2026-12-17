@@ -1,29 +1,44 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="luxe">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Speaking AI Coach — Voice Studio</title>
+  <title>IELTS Chibi Studio — Luxury AI Speaking Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
   <div class="app-shell">
-    <!-- CLEAN FOCUSED SIDEBAR -->
+    <!-- LUXURY CHIBI SIDEBAR -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-icon">🎙️</div>
-        <div class="brand-text">
-          <h1>IELTS Voice Coach</h1>
-          <p class="subtitle">Free Multi-LLM Studio</p>
+        <div class="brand-avatar-wrap">
+          <img src="/assets/chibi-examiner.jpg" alt="Chibi IELTS Examiner" class="brand-avatar" />
+          <span class="online-dot" title="Examiner Ready"></span>
         </div>
-        <button id="btnOpenSettings" class="btn-icon" title="Cài đặt Model AI, API Key & Giọng đọc">⚙️</button>
+        <div class="brand-text">
+          <h1>IELTS Chibi Studio</h1>
+          <p class="subtitle">AI Speaking Coach</p>
+        </div>
+        <div class="brand-actions">
+          <button id="btnToggleTheme" class="btn-icon" title="Đổi giao diện Sáng Sang / Đêm Nhung" aria-label="Đổi giao diện">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button id="btnOpenSettings" class="btn-icon" title="Cài đặt Model AI, API Key & Giọng đọc" aria-label="Cài đặt">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
       </div>
 
       <!-- Active AI Model Compact Card -->
       <button id="activeModelCard" class="model-summary-card" type="button" title="Bấm để đổi Model AI hoặc nhập API Key">
         <div class="model-summary-top">
-          <span id="sidebarModelBadge" class="tag-free">⚡ No-Key</span>
-          <span class="link-xs">Đổi model ▸</span>
+          <span id="sidebarModelBadge" class="tag-free">✦ No-Key</span>
+          <span class="link-xs">Đổi model ›</span>
         </div>
         <div id="sidebarProviderName" class="model-summary-provider">OVHcloud AI Endpoints</div>
         <div id="sidebarModelName" class="model-summary-id">Meta-Llama-3_3-70B-Instruct</div>
@@ -31,7 +46,13 @@
 
       <!-- Practice Settings -->
       <section class="panel">
-        <h2>🎯 Chế độ luyện tập</h2>
+        <div class="panel-title-row">
+          <span class="panel-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>
+          </span>
+          <h2>Chế độ luyện nói</h2>
+        </div>
+
         <div class="segmented" id="modeSegmented">
           <button type="button" class="seg-btn active" data-mode="practice">
             <strong>Practice</strong>
@@ -54,37 +75,45 @@
           </select>
         </div>
 
-        <label class="checkbox-row" title="Tự bật Mic sau khi giám khảo hỏi xong và tự gửi sau 2.8 giây im lặng">
-          <input id="handsFreeToggle" type="checkbox" />
-          <span>🎙️ Rảnh tay (Hands-Free)</span>
+        <div class="divider-soft"></div>
+
+        <label class="switch-row" title="Tự bật Mic sau khi giám khảo hỏi xong và tự gửi sau ~3 giây im lặng">
+          <span class="switch-label">Rảnh tay (Hands-Free)</span>
+          <span class="switch">
+            <input id="handsFreeToggle" type="checkbox" />
+            <span class="switch-track"></span>
+          </span>
         </label>
 
-        <label class="checkbox-row" title="Nếu bạn trả lời quá ngắn (< 12 từ), giám khảo sẽ hỏi vặn thêm 1 câu">
-          <input id="followUpToggle" type="checkbox" checked />
-          <span>💬 Hỏi vặn nếu trả lời ngắn</span>
+        <label class="switch-row" title="Nếu bạn trả lời quá ngắn (< 12 từ), giám khảo sẽ hỏi vặn thêm 1 câu">
+          <span class="switch-label">Hỏi vặn nếu trả lời ngắn</span>
+          <span class="switch">
+            <input id="followUpToggle" type="checkbox" checked />
+            <span class="switch-track"></span>
+          </span>
         </label>
       </section>
 
       <!-- Active Session Progress -->
       <section class="panel hidden" id="progressPanel">
         <div class="panel-header">
-          <h2>📋 Câu hỏi buổi này</h2>
+          <h2>Danh sách câu hỏi</h2>
           <button id="btnNewTopic" class="btn-ghost btn-xs">Đổi đề</button>
         </div>
         <ol id="questionProgressList" class="progress-list"></ol>
-        <button id="btnEvaluateNow" class="btn-accent btn-sm full-width">📊 Chấm điểm tổng kết</button>
+        <button id="btnEvaluateNow" class="btn-gold btn-sm full-width">✨ Chấm điểm tổng kết</button>
       </section>
 
       <!-- Sidebar Tabs: Vocab Bank & Session History -->
       <section class="panel panel-grow">
         <div class="tab-bar">
-          <button type="button" class="tab-btn active" data-tab="vocab">⭐ Từ vựng (<span id="vocabCount">0</span>)</button>
-          <button type="button" class="tab-btn" data-tab="history">🕒 Lịch sử (<span id="historyCount">0</span>)</button>
+          <button type="button" class="tab-btn active" data-tab="vocab">★ Từ vựng (<span id="vocabCount">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="history">◷ Lịch sử (<span id="historyCount">0</span>)</button>
         </div>
 
         <div id="tabVocab" class="tab-pane">
           <div id="vocabList" class="mini-list">
-            <div class="empty-mini">Chưa lưu cụm từ nào. Bấm ⭐ trên các cụm từ Band cao khi luyện nói để lưu vào đây!</div>
+            <div class="empty-mini">Chưa lưu cụm từ nào. Bấm ★ trên các cụm từ Band cao khi luyện nói để lưu vào sổ tay nhé!</div>
           </div>
         </div>
 
@@ -101,20 +130,46 @@
     <main class="main-area">
       <!-- VIEW 1: PUT TOPIC / SETUP -->
       <section id="setupView" class="setup-view">
-        <div class="hero-card">
-          <div class="hero-badge">IELTS Speaking AI Studio</div>
-          <h2>Đưa đề IELTS vào & bắt đầu nói chuyện ngay</h2>
-          <p>Dán đề Part 1, Part 2 (Cue Card), Part 3 hoặc chỉ cần nhập chủ đề. AI sẽ hỏi từng câu bằng giọng nói, ghi âm lại giọng bạn để tự nghe lại, sửa lỗi ngữ pháp và gợi ý cụm từ Band 7.5–8.5+.</p>
+        <!-- Studio Quick Status Strip -->
+        <div class="studio-strip">
+          <div class="strip-item">
+            <span class="strip-dot"></span>
+            <span>IELTS Speaking Studio · <strong>17 Free AI Providers</strong></span>
+          </div>
+          <div class="strip-badges">
+            <span class="strip-pill">Voice Mic & TTS</span>
+            <span class="strip-pill">Band 8.0+ Upgrade</span>
+            <span class="strip-pill">Audio Pronunciation</span>
+          </div>
+        </div>
 
-          <div class="sample-chips">
-            <span class="chips-label">Đề mẫu nhanh:</span>
-            <button class="chip" data-sample="part1-work">Part 1: Work & Study</button>
-            <button class="chip" data-sample="part1-hometown">Part 1: Hometown</button>
-            <button class="chip" data-sample="part2-trip">Part 2: Memorable Trip</button>
-            <button class="chip" data-sample="part3-ai">Part 3: AI & Future</button>
+        <div class="hero-card">
+          <div class="hero-banner">
+            <div class="hero-chibi-showcase">
+              <div class="chibi-halo"></div>
+              <img src="/assets/chibi-examiner.jpg" alt="Chibi Examiner" class="hero-chibi-img" />
+              <div class="chibi-speech-pill">Ready for Band 8.0+? ✦</div>
+            </div>
+            <div class="hero-intro">
+              <div class="hero-badge">✦ IELTS Speaking Boutique Studio</div>
+              <h2>Đưa đề IELTS vào & luyện nói cùng giám khảo Chibi</h2>
+              <p>Dán đề Part 1, Part 2 (Cue Card), Part 3 hoặc nhập bất kỳ chủ đề nào. Giám khảo AI sẽ hỏi từng câu bằng giọng nói, sửa lỗi ngữ pháp chi tiết và nâng cấp diễn đạt chuẩn Band mục tiêu.</p>
+            </div>
           </div>
 
-          <textarea id="rawTopicInput" class="topic-textarea" rows="7" placeholder="Dán đề IELTS Speaking của bạn vào đây...
+          <div class="hero-body">
+            <div class="sample-section">
+              <span class="chips-label">Đề mẫu luyện nhanh</span>
+              <div class="sample-chips">
+                <button class="chip" data-sample="part1-work"><span class="chip-part">P1</span> Work & Study</button>
+                <button class="chip" data-sample="part1-hometown"><span class="chip-part">P1</span> Hometown</button>
+                <button class="chip" data-sample="part2-trip"><span class="chip-part">P2</span> Memorable Trip</button>
+                <button class="chip" data-sample="part3-ai"><span class="chip-part">P3</span> AI & Future</button>
+              </div>
+            </div>
+
+            <div class="textarea-shell">
+              <textarea id="rawTopicInput" class="topic-textarea" rows="6" placeholder="Dán đề IELTS Speaking của bạn vào đây...
 Ví dụ:
 Part 1: Daily Routine
 1. What is your daily routine like?
@@ -122,20 +177,32 @@ Part 1: Daily Routine
 3. Would you like to change anything about your daily routine?
 
 Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></textarea>
+              <div class="textarea-footer">
+                <span class="textarea-hint">Hỗ trợ dán Part 1, Part 2 Cue Card, Part 3 hoặc chỉ cần gõ 1 tên chủ đề</span>
+                <button id="btnClearTopic" type="button" class="btn-link-muted">Xóa nội dung</button>
+              </div>
+            </div>
 
-          <div class="setup-actions">
-            <button id="btnParseAI" class="btn-primary">✨ Phân tích đề bằng AI</button>
-            <button id="btnParseLocal" class="btn-secondary">⚡ Tách nhanh theo dòng</button>
+            <div class="setup-actions">
+              <button id="btnParseAI" class="btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 5.8L20 10.7l-5.1 3.7 1.9 5.9L12 16.6l-4.8 3.7 1.9-5.9L4 10.7l6.1-1.9z"/></svg>
+                Phân tích đề bằng AI
+              </button>
+              <button id="btnParseLocal" class="btn-secondary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Tách nhanh theo dòng
+              </button>
+            </div>
+            <div id="parseStatus" class="status-text"></div>
           </div>
-          <div id="parseStatus" class="status-text"></div>
         </div>
 
         <!-- Parsed Preview Card -->
         <div id="parsedPreviewCard" class="preview-card hidden">
           <div class="preview-header">
-            <div>
+            <div class="preview-title-wrap">
               <span id="previewPartBadge" class="badge">Part 1</span>
-              <input id="previewTitleInput" class="title-edit" type="text" placeholder="Tên chủ đề..." />
+              <input id="previewTitleInput" class="title-edit" type="text" placeholder="Tên chủ đề Speaking..." />
             </div>
             <button id="btnAddQuestion" class="btn-ghost btn-sm">+ Thêm câu hỏi</button>
           </div>
@@ -144,7 +211,10 @@ Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></text
           <div id="parsedQuestionsEditor" class="questions-editor"></div>
 
           <div class="preview-footer">
-            <button id="btnStartSession" class="btn-accent btn-lg">🎙️ Bắt đầu luyện Speaking ngay</button>
+            <button id="btnStartSession" class="btn-gold btn-lg">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              Bắt đầu luyện Speaking ngay
+            </button>
           </div>
         </div>
       </section>
@@ -156,7 +226,7 @@ Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></text
             <span id="sessionPartBadge" class="badge">Part 1</span>
             <h2 id="sessionTopicTitle">Topic</h2>
             <span id="sessionCounter" class="counter-pill">Câu 1 / 5</span>
-            <span id="handsFreePill" class="handsfree-pill hidden">🎙️ Hands-Free ON</span>
+            <span id="handsFreePill" class="handsfree-pill hidden">Hands-Free ON</span>
           </div>
           <div class="session-tools">
             <div id="part2TimerBox" class="timer-box hidden">
@@ -164,7 +234,7 @@ Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></text
               <button id="btnPrepTimer" class="btn-ghost btn-xs">1p Chuẩn bị</button>
               <button id="btnSpeakTimer" class="btn-ghost btn-xs">2p Nói</button>
             </div>
-            <button id="btnStopAudio" class="btn-ghost btn-sm" title="Dừng giọng đọc">🔇 Dừng loa</button>
+            <button id="btnStopAudio" class="btn-ghost btn-sm" title="Dừng giọng đọc">Dừng loa</button>
           </div>
         </header>
 
@@ -175,7 +245,7 @@ Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></text
             <div id="activeRecallBanner" class="recall-banner hidden"></div>
             <div id="chatStream" class="chat-stream"></div>
 
-            <!-- Idea Hint Box (on-demand) -->
+            <!-- Idea Hint Box -->
             <div id="ideaHintBox" class="hint-box hidden"></div>
 
             <!-- Voice & Text Composer -->
@@ -186,7 +256,7 @@ Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></text
                   <span id="micBtnLabel">🎙️ Bấm để nói (English)</span>
                 </button>
                 <button id="btnIdeaHint" class="btn-ghost btn-sm" type="button" title="Bí ý? Xem 3 gợi ý ý tưởng + từ khóa">💡 Gợi ý ý tưởng</button>
-                <span id="micStatus" class="mic-status">Sẵn sàng nghe...</span>
+                <span id="micStatus" class="mic-status">Sẵn sàng lắng nghe...</span>
                 <span id="silenceCountdown" class="silence-badge hidden">Tự gửi sau 3s…</span>
                 <span id="speakDuration" class="speak-duration hidden">00:00</span>
               </div>
@@ -204,20 +274,24 @@ Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></text
           <!-- Right Coaching Panel (Practice Mode) -->
           <aside id="coachingPanel" class="coaching-panel">
             <div class="coaching-header">
-              <h3>✨ Sửa lỗi & Nâng Band</h3>
               <div class="row-gap">
-                <button id="btnRetryQuestion" class="btn-ghost btn-xs hidden" title="Thử nói lại câu vừa rồi áp dụng cụm từ mới">🔄 Nói lại</button>
+                <img src="/assets/chibi-examiner.jpg" alt="Coach" class="mini-coach-avatar" />
+                <h3>Sửa lỗi & Nâng Band</h3>
+              </div>
+              <div class="row-gap">
+                <button id="btnRetryQuestion" class="btn-ghost btn-xs hidden" title="Thử nói lại câu vừa rồi áp dụng cụm từ mới">↻ Nói lại</button>
                 <span id="latestBandBadge" class="band-pill hidden">Band —</span>
               </div>
             </div>
             <div id="coachingContent" class="coaching-content">
               <div class="empty-coach">
-                <p>Trả lời câu hỏi đầu tiên để AI phân tích:</p>
+                <img src="/assets/chibi-student.jpg" alt="Chibi Student" class="empty-coach-img" />
+                <p><strong>Trả lời câu đầu tiên</strong> để giám khảo Chibi phân tích:</p>
                 <ul>
-                  <li>🔍 Sửa lỗi ngữ pháp & diễn đạt tự nhiên</li>
-                  <li>💎 Gợi ý cụm từ / idioms ăn điểm Band cao (bấm ⭐ để lưu)</li>
-                  <li>🚀 Viết lại câu trả lời chuẩn Band mục tiêu & nút 🔄 Nói lại</li>
-                  <li>🎧 Nghe lại giọng mình & chấm phát âm bằng Gemini Audio</li>
+                  <li>Sửa lỗi ngữ pháp & diễn đạt tự nhiên</li>
+                  <li>Cụm từ & idioms ăn điểm Band cao (bấm ★ để lưu)</li>
+                  <li>Viết lại câu trả lời chuẩn Band mục tiêu + ↻ Nói lại</li>
+                  <li>Nghe lại giọng mình & chấm phát âm Gemini Audio</li>
                 </ul>
               </div>
             </div>
@@ -227,18 +301,18 @@ Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></text
     </main>
   </div>
 
-  <!-- SETTINGS MODAL (AI Models, API Keys, Voice, Audio Enhancements) -->
+  <!-- SETTINGS MODAL -->
   <div id="settingsModal" class="modal hidden">
     <div class="modal-backdrop" data-close="settingsModal"></div>
     <div class="modal-dialog modal-md">
       <div class="modal-header">
-        <h2>⚙️ Cài đặt AI, Giọng nói & Audio</h2>
+        <h2>Cài đặt AI, Giọng nói & Audio</h2>
         <button class="btn-ghost btn-sm" data-close="settingsModal">✕ Đóng</button>
       </div>
       <div class="modal-body">
         <section class="settings-section">
           <div class="panel-header">
-            <h3>🤖 Model AI Miễn phí (từ awesome-free-llm-apis)</h3>
+            <h3>Model AI Miễn phí (awesome-free-llm-apis)</h3>
             <button id="btnSyncCatalog" class="btn-ghost btn-xs" title="Cập nhật danh sách mới nhất từ GitHub">↻ Sync GitHub</button>
           </div>
 
@@ -252,16 +326,16 @@ Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></text
 
           <div id="apiKeyGroup" class="hidden">
             <div class="key-header">
-              <label class="field-label" for="apiKeyInput">API Key cho provider này (lưu cục bộ trình duyệt)</label>
+              <label class="field-label" for="apiKeyInput">API Key cho provider này (lưu trên trình duyệt)</label>
               <a id="getKeyLink" href="#" target="_blank" rel="noopener" class="link-xs">Lấy key free ↗</a>
             </div>
             <input id="apiKeyInput" type="password" class="input" placeholder="Dán API Key miễn phí vào đây..." />
-            <div id="envKeyHint" class="hint-ok hidden">✓ Đã có key trong file .env của server</div>
+            <div id="envKeyHint" class="hint-ok hidden">✓ Đã có key sẵn trong Environment Variables của server</div>
           </div>
 
           <label class="checkbox-row">
             <input id="autoFallbackToggle" type="checkbox" checked />
-            <span>Tự động đổi model No-Key dự phòng (OVHcloud / Kilo) nếu quá tải hoặc lỗi JSON</span>
+            <span>Tự động đổi model No-Key dự phòng nếu quá tải hoặc lỗi JSON</span>
           </label>
 
           <div class="row-gap">
@@ -271,28 +345,24 @@ Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></text
         </section>
 
         <section class="settings-section">
-          <h3>🎧 Nâng cấp Nghe & Chấm Phát âm bằng Audio thật (Tùy chọn, Free)</h3>
-          <p class="muted-xs">Nếu bạn dán thêm Free API Key của Groq hoặc Gemini bên dưới, app sẽ tự mở khóa nhận diện giọng nói Whisper siêu chuẩn & chấm phát âm trực tiếp từ file ghi âm của bạn.</p>
+          <h3>Nâng cấp Nghe & Chấm Phát âm bằng Audio thật (Free)</h3>
+          <p class="muted-xs">Dán thêm Free API Key của Groq hoặc Gemini để mở khóa nhận diện giọng nói Whisper siêu chuẩn & chấm phát âm trực tiếp từ file ghi âm.</p>
 
           <label class="checkbox-row">
             <input id="useGroqWhisperToggle" type="checkbox" />
-            <span>Dùng <strong>Groq Whisper Free</strong> để chuyển giọng nói thành chữ chuẩn hơn Web Speech</span>
+            <span>Dùng <strong>Groq Whisper Free</strong> chuyển giọng nói thành chữ siêu chuẩn</span>
           </label>
-          <div class="row-gap">
-            <input id="groqAudioKeyInput" type="password" class="input" placeholder="Groq API Key (tùy chọn — console.groq.com/keys)" />
-          </div>
+          <input id="groqAudioKeyInput" type="password" class="input" placeholder="Groq API Key (tùy chọn — console.groq.com/keys)" />
 
           <label class="checkbox-row">
             <input id="useGeminiPronToggle" type="checkbox" />
-            <span>Dùng <strong>Google Gemini Audio Free</strong> nghe trực tiếp file ghi âm để chấm phát âm (-s/-ed, trọng âm, ngữ điệu)</span>
+            <span>Dùng <strong>Google Gemini Audio Free</strong> nghe trực tiếp file ghi âm chấm phát âm</span>
           </label>
-          <div class="row-gap">
-            <input id="geminiAudioKeyInput" type="password" class="input" placeholder="Google Gemini API Key (tùy chọn — aistudio.google.com/app/apikey)" />
-          </div>
+          <input id="geminiAudioKeyInput" type="password" class="input" placeholder="Google Gemini API Key (tùy chọn — aistudio.google.com/app/apikey)" />
         </section>
 
         <section class="settings-section">
-          <h3>🔊 Giọng đọc giám khảo & Mic</h3>
+          <h3>Giọng đọc giám khảo & Mic</h3>
           <label class="checkbox-row">
             <input id="autoSpeakToggle" type="checkbox" checked />
             <span>Tự động đọc câu hỏi bằng giọng giám khảo</span>
@@ -322,9 +392,9 @@ Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></text
     <div class="modal-backdrop" data-close="reportModal"></div>
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2>📊 Báo cáo Chấm điểm IELTS Speaking</h2>
+        <h2>Báo cáo Chấm điểm IELTS Speaking</h2>
         <div class="modal-header-actions">
-          <button id="btnCopyReport" class="btn-secondary btn-sm">📋 Copy Markdown</button>
+          <button id="btnCopyReport" class="btn-secondary btn-sm">Copy Markdown</button>
           <button id="btnCloseReport" class="btn-ghost btn-sm" data-close="reportModal">✕ Đóng</button>
         </div>
       </div>

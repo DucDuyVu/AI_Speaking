@@ -54,9 +54,13 @@ const state = {
   lastReport: null,
   activeRecallPhrases: [],
 
-  // Saved data from backend
-  vocab: [],
-  sessions: [],
+  // Theme (luxe | velvet)
+  theme: localStorage.getItem('ielts_theme') || 'luxe',
+  isVercel: false,
+
+  // Saved data (localStorage + optional local disk sync)
+  vocab: JSON.parse(localStorage.getItem('ielts_vocab_v2') || '[]'),
+  sessions: JSON.parse(localStorage.getItem('ielts_history_v2') || '[]'),
 
   // Speech & Audio Recording
   recognition: null,
@@ -359,6 +363,16 @@ async function loadProviders() {
   const res = await fetch('/api/providers');
   const data = await res.json();
   state.catalog = data;
+  state.isVercel = Boolean(data.isVercel);
+
+  // If user has no saved provider choice and server has Groq/Gemini env key, auto-pick it!
+  if (!localStorage.getItem('ielts_provider')) {
+    if (data.envConfigured?.['groq']) {
+      state.providerId = 'groq';
+    } else if (data.envConfigured?.['google-gemini']) {
+      state.providerId = 'google-gemini';
+    }
+  }
 
   const sel = $('providerSelect');
   sel.innerHTML = '';
@@ -470,11 +484,15 @@ function getApiPayloadAuth() {
 
 // ==================== VOCAB BANK & ACTIVE RECALL ====================
 async function loadVocab() {
+  renderVocabSidebar();
   try {
     const res = await fetch('/api/vocab');
     const data = await res.json();
-    state.vocab = data.items || [];
-    renderVocabSidebar();
+    if (data.storage === 'disk' && Array.isArray(data.items) && data.items.length) {
+      state.vocab = data.items;
+      localStorage.setItem('ielts_vocab_v2', JSON.stringify(state.vocab));
+      renderVocabSidebar();
+    }
   } catch {}
 }
 
@@ -482,7 +500,7 @@ function renderVocabSidebar() {
   $('vocabCount').textContent = String(state.vocab.length);
   const el = $('vocabList');
   if (!state.vocab.length) {
-    el.innerHTML = '<div class="empty-mini">Chưa lưu cụm từ nào. Bấm ⭐ trên các cụm từ Band cao khi luyện nói để lưu vào đây!</div>';
+    el.innerHTML = '<div class="empty-mini">Chưa lưu cụm từ nào. Bấm ⭐ trên các cụm từ Band cao khi luyện nói để lưu vào sổ tay nhé!</div>';
     return;
   }
   el.innerHTML = state.vocab
@@ -504,36 +522,45 @@ function renderVocabSidebar() {
   el.querySelectorAll('button[data-say]').forEach((b) => b.addEventListener('click', () => speakText(b.dataset.say)));
   el.querySelectorAll('button[data-delvocab]').forEach((b) =>
     b.addEventListener('click', async () => {
-      const res = await fetch(`/api/vocab/${encodeURIComponent(b.dataset.delvocab)}`, { method: 'DELETE' });
-      const d = await res.json();
-      state.vocab = d.items || [];
+      const id = b.dataset.delvocab;
+      state.vocab = state.vocab.filter((x) => x.id !== id);
+      localStorage.setItem('ielts_vocab_v2', JSON.stringify(state.vocab));
       renderVocabSidebar();
       refreshActiveRecallBanner();
+      fetch(`/api/vocab/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
     })
   );
 }
 
 async function saveVocabItem(phraseObj, btnEl) {
-  const res = await fetch('/api/vocab', {
+  const phrase = (phraseObj.upgraded || phraseObj.phrase || '').trim();
+  if (!phrase) return;
+  const newItem = {
+    id: Date.now().toString(36),
+    phrase,
+    meaningVi: phraseObj.meaningVi || '',
+    bandLevel: phraseObj.bandLevel || phraseObj.band || 'Band 7.5+',
+    topic: state.topic?.topicTitle || '',
+    savedAt: new Date().toISOString(),
+  };
+
+  if (!state.vocab.some((x) => x.phrase.toLowerCase() === phrase.toLowerCase())) {
+    state.vocab.unshift(newItem);
+    state.vocab = state.vocab.slice(0, 300);
+    localStorage.setItem('ielts_vocab_v2', JSON.stringify(state.vocab));
+  }
+  renderVocabSidebar();
+  refreshActiveRecallBanner();
+  if (btnEl) {
+    btnEl.classList.add('saved');
+    btnEl.textContent = '★ Đã lưu';
+  }
+
+  fetch('/api/vocab', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      phrase: phraseObj.upgraded || phraseObj.phrase,
-      meaningVi: phraseObj.meaningVi || '',
-      bandLevel: phraseObj.bandLevel || phraseObj.band || 'Band 7.5+',
-      topic: state.topic?.topicTitle || '',
-    }),
-  });
-  const data = await res.json();
-  if (res.ok) {
-    state.vocab = data.items || [];
-    renderVocabSidebar();
-    refreshActiveRecallBanner();
-    if (btnEl) {
-      btnEl.classList.add('saved');
-      btnEl.textContent = '★ Đã lưu';
-    }
-  }
+    body: JSON.stringify(newItem),
+  }).catch(() => {});
 }
 
 function refreshActiveRecallBanner() {
@@ -559,11 +586,15 @@ function refreshActiveRecallBanner() {
 
 // ==================== SESSION HISTORY ====================
 async function loadHistory() {
+  renderHistorySidebar();
   try {
     const res = await fetch('/api/history');
     const data = await res.json();
-    state.sessions = data.sessions || [];
-    renderHistorySidebar();
+    if (data.storage === 'disk' && Array.isArray(data.sessions) && data.sessions.length) {
+      state.sessions = data.sessions;
+      localStorage.setItem('ielts_history_v2', JSON.stringify(state.sessions));
+      renderHistorySidebar();
+    }
   } catch {}
 }
 
@@ -622,10 +653,11 @@ function renderHistorySidebar() {
   el.querySelectorAll('button[data-delhist]').forEach((btn) => {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      const res = await fetch(`/api/history/${encodeURIComponent(btn.dataset.delhist)}`, { method: 'DELETE' });
-      const d = await res.json();
-      state.sessions = d.sessions || [];
+      const id = btn.dataset.delhist;
+      state.sessions = state.sessions.filter((x) => x.id !== id);
+      localStorage.setItem('ielts_history_v2', JSON.stringify(state.sessions));
       renderHistorySidebar();
+      fetch(`/api/history/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
     });
   });
 }
@@ -786,9 +818,20 @@ function renderProgressList() {
 
 function appendChatMessage(role, text, metaText = '', audioInfo = null) {
   const stream = $('chatStream');
+  const row = document.createElement('div');
+  row.className = `msg-row ${role}`;
+
+  if (role === 'examiner' || role === 'user') {
+    const img = document.createElement('img');
+    img.className = 'chat-avatar';
+    img.src = role === 'examiner' ? '/assets/chibi-examiner.jpg' : '/assets/chibi-student.jpg';
+    img.alt = role === 'examiner' ? 'Chibi Examiner' : 'Chibi Student';
+    row.appendChild(img);
+  }
+
   const div = document.createElement('div');
   div.className = `msg ${role}`;
-  const label = role === 'examiner' ? '🧑‍🏫 Examiner' : role === 'user' ? '🗣️ Bạn' : 'ℹ️ Hệ thống';
+  const label = role === 'examiner' ? 'Examiner' : role === 'user' ? 'Bạn' : '✨ Hệ thống';
   const speakBtn = role === 'examiner' ? '<button class="speak-mini" type="button" title="Nghe lại">🔊 Nghe</button>' : '';
 
   div.innerHTML = `
@@ -803,7 +846,6 @@ function appendChatMessage(role, text, metaText = '', audioInfo = null) {
     div.querySelector('.speak-mini')?.addEventListener('click', () => speakText(text));
   }
 
-  // Self-playback audio bar + Gemini Pronunciation button for user recordings!
   if (role === 'user' && audioInfo?.url) {
     const bar = document.createElement('div');
     bar.className = 'user-audio-bar';
@@ -816,7 +858,8 @@ function appendChatMessage(role, text, metaText = '', audioInfo = null) {
     div.appendChild(bar);
   }
 
-  stream.appendChild(div);
+  row.appendChild(div);
+  stream.appendChild(row);
   stream.scrollTop = stream.scrollHeight;
 }
 
@@ -1147,24 +1190,27 @@ async function generateFinalReport() {
     state.lastReport = data.report;
     renderReportModal(data.report, data.meta, state.topic.topicTitle, state.topic.part);
 
-    // Save to persistent session history
-    const histRes = await fetch('/api/history', {
+    // Save to client localStorage (works on Vercel + local) & sync local disk if self-hosted
+    const record = {
+      id: Date.now().toString(36),
+      createdAt: new Date().toISOString(),
+      part: state.topic.part,
+      topicTitle: state.topic.topicTitle,
+      overallBand: data.report.overallBand,
+      criteria: data.report.criteria,
+      questionCount: state.history.length,
+      report: data.report,
+    };
+    state.sessions.unshift(record);
+    state.sessions = state.sessions.slice(0, 50);
+    localStorage.setItem('ielts_history_v2', JSON.stringify(state.sessions));
+    renderHistorySidebar();
+
+    fetch('/api/history', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        part: state.topic.part,
-        topicTitle: state.topic.topicTitle,
-        overallBand: data.report.overallBand,
-        criteria: data.report.criteria,
-        questionCount: state.history.length,
-        report: data.report,
-      }),
-    });
-    const histData = await histRes.json();
-    if (histRes.ok) {
-      state.sessions = histData.sessions || [];
-      renderHistorySidebar();
-    }
+      body: JSON.stringify(record),
+    }).catch(() => {});
   } catch (err) {
     $('reportBody').innerHTML = `<p class="status-text err">❌ ${escapeHtml(err.message)}</p>`;
   }
@@ -1308,8 +1354,26 @@ function startCountdown(seconds) {
   }, 1000);
 }
 
+function applyTheme(theme) {
+  state.theme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('ielts_theme', theme);
+  const btn = $('btnToggleTheme');
+  if (btn) {
+    btn.innerHTML =
+      theme === 'velvet'
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+}
+
 // ==================== EVENTS & INIT ====================
 function bindEvents() {
+  applyTheme(state.theme);
+  $('btnToggleTheme')?.addEventListener('click', () => {
+    applyTheme(state.theme === 'velvet' ? 'luxe' : 'velvet');
+  });
+
   $('btnOpenSettings').addEventListener('click', () => openModal('settingsModal'));
   $('activeModelCard').addEventListener('click', () => openModal('settingsModal'));
   document.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', () => closeModal(el.dataset.close)));
@@ -1462,9 +1526,18 @@ function bindEvents() {
 
   document.querySelectorAll('.chip[data-sample]').forEach((chip) => {
     chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip[data-sample]').forEach((c) => c.classList.toggle('active', c === chip));
       $('rawTopicInput').value = SAMPLES[chip.dataset.sample] || '';
       parseTopic(false);
     });
+  });
+
+  $('btnClearTopic')?.addEventListener('click', () => {
+    $('rawTopicInput').value = '';
+    $('parseStatus').textContent = '';
+    $('parsedPreviewCard').classList.add('hidden');
+    document.querySelectorAll('.chip[data-sample]').forEach((c) => c.classList.remove('active'));
+    $('rawTopicInput').focus();
   });
 
   $('btnParseAI').addEventListener('click', () => parseTopic(true));
