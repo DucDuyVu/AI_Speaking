@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Speaking AI Coach — Voice Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CLEAN FOCUSED SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">🎙️</div>
+        <div class="brand-text">
+          <h1>IELTS Voice Coach</h1>
+          <p class="subtitle">Free Multi-LLM Studio</p>
+        </div>
+        <button id="btnOpenSettings" class="btn-icon" title="Cài đặt Model AI, API Key & Giọng đọc">⚙️</button>
+      </div>
+
+      <!-- Active AI Model Compact Card -->
+      <button id="activeModelCard" class="model-summary-card" type="button" title="Bấm để đổi Model AI hoặc nhập API Key">
+        <div class="model-summary-top">
+          <span id="sidebarModelBadge" class="tag-free">⚡ No-Key</span>
+          <span class="link-xs">Đổi model ▸</span>
+        </div>
+        <div id="sidebarProviderName" class="model-summary-provider">OVHcloud AI Endpoints</div>
+        <div id="sidebarModelName" class="model-summary-id">Meta-Llama-3_3-70B-Instruct</div>
+      </button>
+
+      <!-- Practice Settings -->
+      <section class="panel">
+        <h2>🎯 Chế độ luyện tập</h2>
+        <div class="segmented" id="modeSegmented">
+          <button type="button" class="seg-btn active" data-mode="practice">
+            <strong>Practice</strong>
+            <span>Sửa ngay từng câu</span>
+          </button>
+          <button type="button" class="seg-btn" data-mode="exam">
+            <strong>Exam</strong>
+            <span>Thi thật → Chấm cuối</span>
+          </button>
+        </div>
+
+        <div class="row-between">
+          <label class="field-label" for="targetBandSelect">Mục tiêu Band</label>
+          <select id="targetBandSelect" class="input input-compact">
+            <option value="6.5">Band 6.5</option>
+            <option value="7.0">Band 7.0</option>
+            <option value="7.5" selected>Band 7.5</option>
+            <option value="8.0">Band 8.0</option>
+            <option value="8.5">Band 8.5</option>
+          </select>
+        </div>
+
+        <label class="checkbox-row" title="Tự bật Mic sau khi giám khảo hỏi xong và tự gửi sau 2.8 giây im lặng">
+          <input id="handsFreeToggle" type="checkbox" />
+          <span>🎙️ Rảnh tay (Hands-Free)</span>
+        </label>
+
+        <label class="checkbox-row" title="Nếu bạn trả lời quá ngắn (< 12 từ), giám khảo sẽ hỏi vặn thêm 1 câu">
+          <input id="followUpToggle" type="checkbox" checked />
+          <span>💬 Hỏi vặn nếu trả lời ngắn</span>
+        </label>
+      </section>
+
+      <!-- Active Session Progress -->
+      <section class="panel hidden" id="progressPanel">
+        <div class="panel-header">
+          <h2>📋 Câu hỏi buổi này</h2>
+          <button id="btnNewTopic" class="btn-ghost btn-xs">Đổi đề</button>
+        </div>
+        <ol id="questionProgressList" class="progress-list"></ol>
+        <button id="btnEvaluateNow" class="btn-accent btn-sm full-width">📊 Chấm điểm tổng kết</button>
+      </section>
+
+      <!-- Sidebar Tabs: Vocab Bank & Session History -->
+      <section class="panel panel-grow">
+        <div class="tab-bar">
+          <button type="button" class="tab-btn active" data-tab="vocab">⭐ Từ vựng (<span id="vocabCount">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="history">🕒 Lịch sử (<span id="historyCount">0</span>)</button>
+        </div>
+
+        <div id="tabVocab" class="tab-pane">
+          <div id="vocabList" class="mini-list">
+            <div class="empty-mini">Chưa lưu cụm từ nào. Bấm ⭐ trên các cụm từ Band cao khi luyện nói để lưu vào đây!</div>
+          </div>
+        </div>
+
+        <div id="tabHistory" class="tab-pane hidden">
+          <div id="historyTrend" class="trend-bar hidden"></div>
+          <div id="historyList" class="mini-list">
+            <div class="empty-mini">Chưa có buổi học nào được chấm tổng kết.</div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-area">
+      <!-- VIEW 1: PUT TOPIC / SETUP -->
+      <section id="setupView" class="setup-view">
+        <div class="hero-card">
+          <div class="hero-badge">IELTS Speaking AI Studio</div>
+          <h2>Đưa đề IELTS vào & bắt đầu nói chuyện ngay</h2>
+          <p>Dán đề Part 1, Part 2 (Cue Card), Part 3 hoặc chỉ cần nhập chủ đề. AI sẽ hỏi từng câu bằng giọng nói, ghi âm lại giọng bạn để tự nghe lại, sửa lỗi ngữ pháp và gợi ý cụm từ Band 7.5–8.5+.</p>
+
+          <div class="sample-chips">
+            <span class="chips-label">Đề mẫu nhanh:</span>
+            <button class="chip" data-sample="part1-work">Part 1: Work & Study</button>
+            <button class="chip" data-sample="part1-hometown">Part 1: Hometown</button>
+            <button class="chip" data-sample="part2-trip">Part 2: Memorable Trip</button>
+            <button class="chip" data-sample="part3-ai">Part 3: AI & Future</button>
+          </div>
+
+          <textarea id="rawTopicInput" class="topic-textarea" rows="7" placeholder="Dán đề IELTS Speaking của bạn vào đây...
+Ví dụ:
+Part 1: Daily Routine
+1. What is your daily routine like?
+2. Do you prefer studying in the morning or at night?
+3. Would you like to change anything about your daily routine?
+
+Hoặc dán nguyên Cue Card Part 2 (Describe a ... You should say: ...)"></textarea>
+
+          <div class="setup-actions">
+            <button id="btnParseAI" class="btn-primary">✨ Phân tích đề bằng AI</button>
+            <button id="btnParseLocal" class="btn-secondary">⚡ Tách nhanh theo dòng</button>
+          </div>
+          <div id="parseStatus" class="status-text"></div>
+        </div>
+
+        <!-- Parsed Preview Card -->
+        <div id="parsedPreviewCard" class="preview-card hidden">
+          <div class="preview-header">
+            <div>
+              <span id="previewPartBadge" class="badge">Part 1</span>
+              <input id="previewTitleInput" class="title-edit" type="text" placeholder="Tên chủ đề..." />
+            </div>
+            <button id="btnAddQuestion" class="btn-ghost btn-sm">+ Thêm câu hỏi</button>
+          </div>
+
+          <div id="previewCueCard" class="cue-card hidden"></div>
+          <div id="parsedQuestionsEditor" class="questions-editor"></div>
+
+          <div class="preview-footer">
+            <button id="btnStartSession" class="btn-accent btn-lg">🎙️ Bắt đầu luyện Speaking ngay</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: LIVE SPEAKING ROOM -->
+      <section id="speakingView" class="speaking-view hidden">
+        <header class="session-topbar">
+          <div class="session-title-group">
+            <span id="sessionPartBadge" class="badge">Part 1</span>
+            <h2 id="sessionTopicTitle">Topic</h2>
+            <span id="sessionCounter" class="counter-pill">Câu 1 / 5</span>
+            <span id="handsFreePill" class="handsfree-pill hidden">🎙️ Hands-Free ON</span>
+          </div>
+          <div class="session-tools">
+            <div id="part2TimerBox" class="timer-box hidden">
+              <span id="part2TimerDisplay">01:00</span>
+              <button id="btnPrepTimer" class="btn-ghost btn-xs">1p Chuẩn bị</button>
+              <button id="btnSpeakTimer" class="btn-ghost btn-xs">2p Nói</button>
+            </div>
+            <button id="btnStopAudio" class="btn-ghost btn-sm" title="Dừng giọng đọc">🔇 Dừng loa</button>
+          </div>
+        </header>
+
+        <div class="speaking-body">
+          <!-- Chat Column -->
+          <div class="chat-column">
+            <div id="cueCardBanner" class="cue-card-banner hidden"></div>
+            <div id="activeRecallBanner" class="recall-banner hidden"></div>
+            <div id="chatStream" class="chat-stream"></div>
+
+            <!-- Idea Hint Box (on-demand) -->
+            <div id="ideaHintBox" class="hint-box hidden"></div>
+
+            <!-- Voice & Text Composer -->
+            <div class="composer">
+              <div class="mic-bar">
+                <button id="btnMic" class="mic-btn" type="button" title="Bấm để nói bằng Micro">
+                  <span class="mic-dot"></span>
+                  <span id="micBtnLabel">🎙️ Bấm để nói (English)</span>
+                </button>
+                <button id="btnIdeaHint" class="btn-ghost btn-sm" type="button" title="Bí ý? Xem 3 gợi ý ý tưởng + từ khóa">💡 Gợi ý ý tưởng</button>
+                <span id="micStatus" class="mic-status">Sẵn sàng nghe...</span>
+                <span id="silenceCountdown" class="silence-badge hidden">Tự gửi sau 3s…</span>
+                <span id="speakDuration" class="speak-duration hidden">00:00</span>
+              </div>
+
+              <div class="input-row">
+                <textarea id="answerInput" class="answer-input" rows="3" placeholder="Nói vào mic hoặc gõ câu trả lời tiếng Anh của bạn tại đây... (Ctrl+Enter để gửi)"></textarea>
+                <div class="composer-buttons">
+                  <button id="btnSendAnswer" class="btn-primary">Gửi trả lời ➤</button>
+                  <button id="btnSkipQuestion" class="btn-ghost btn-xs">Bỏ qua câu này</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Coaching Panel (Practice Mode) -->
+          <aside id="coachingPanel" class="coaching-panel">
+            <div class="coaching-header">
+              <h3>✨ Sửa lỗi & Nâng Band</h3>
+              <div class="row-gap">
+                <button id="btnRetryQuestion" class="btn-ghost btn-xs hidden" title="Thử nói lại câu vừa rồi áp dụng cụm từ mới">🔄 Nói lại</button>
+                <span id="latestBandBadge" class="band-pill hidden">Band —</span>
+              </div>
+            </div>
+            <div id="coachingContent" class="coaching-content">
+              <div class="empty-coach">
+                <p>Trả lời câu hỏi đầu tiên để AI phân tích:</p>
+                <ul>
+                  <li>🔍 Sửa lỗi ngữ pháp & diễn đạt tự nhiên</li>
+                  <li>💎 Gợi ý cụm từ / idioms ăn điểm Band cao (bấm ⭐ để lưu)</li>
+                  <li>🚀 Viết lại câu trả lời chuẩn Band mục tiêu & nút 🔄 Nói lại</li>
+                  <li>🎧 Nghe lại giọng mình & chấm phát âm bằng Gemini Audio</li>
+                </ul>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SETTINGS MODAL (AI Models, API Keys, Voice, Audio Enhancements) -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="settingsModal"></div>
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h2>⚙️ Cài đặt AI, Giọng nói & Audio</h2>
+        <button class="btn-ghost btn-sm" data-close="settingsModal">✕ Đóng</button>
+      </div>
+      <div class="modal-body">
+        <section class="settings-section">
+          <div class="panel-header">
+            <h3>🤖 Model AI Miễn phí (từ awesome-free-llm-apis)</h3>
+            <button id="btnSyncCatalog" class="btn-ghost btn-xs" title="Cập nhật danh sách mới nhất từ GitHub">↻ Sync GitHub</button>
+          </div>
+
+          <label class="field-label" for="providerSelect">Nhà cung cấp (Provider)</label>
+          <select id="providerSelect" class="input"></select>
+          <div id="providerInfo" class="provider-meta"></div>
+
+          <label class="field-label" for="modelSelect">Model</label>
+          <select id="modelSelect" class="input"></select>
+          <div id="modelMeta" class="model-meta"></div>
+
+          <div id="apiKeyGroup" class="hidden">
+            <div class="key-header">
+              <label class="field-label" for="apiKeyInput">API Key cho provider này (lưu cục bộ trình duyệt)</label>
+              <a id="getKeyLink" href="#" target="_blank" rel="noopener" class="link-xs">Lấy key free ↗</a>
+            </div>
+            <input id="apiKeyInput" type="password" class="input" placeholder="Dán API Key miễn phí vào đây..." />
+            <div id="envKeyHint" class="hint-ok hidden">✓ Đã có key trong file .env của server</div>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="autoFallbackToggle" type="checkbox" checked />
+            <span>Tự động đổi model No-Key dự phòng (OVHcloud / Kilo) nếu quá tải hoặc lỗi JSON</span>
+          </label>
+
+          <div class="row-gap">
+            <button id="btnTestModel" class="btn-secondary btn-sm">⚡ Test kết nối model</button>
+            <span id="testStatus" class="status-text flex-1"></span>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>🎧 Nâng cấp Nghe & Chấm Phát âm bằng Audio thật (Tùy chọn, Free)</h3>
+          <p class="muted-xs">Nếu bạn dán thêm Free API Key của Groq hoặc Gemini bên dưới, app sẽ tự mở khóa nhận diện giọng nói Whisper siêu chuẩn & chấm phát âm trực tiếp từ file ghi âm của bạn.</p>
+
+          <label class="checkbox-row">
+            <input id="useGroqWhisperToggle" type="checkbox" />
+            <span>Dùng <strong>Groq Whisper Free</strong> để chuyển giọng nói thành chữ chuẩn hơn Web Speech</span>
+          </label>
+          <div class="row-gap">
+            <input id="groqAudioKeyInput" type="password" class="input" placeholder="Groq API Key (tùy chọn — console.groq.com/keys)" />
+          </div>
+
+          <label class="checkbox-row">
+            <input id="useGeminiPronToggle" type="checkbox" />
+            <span>Dùng <strong>Google Gemini Audio Free</strong> nghe trực tiếp file ghi âm để chấm phát âm (-s/-ed, trọng âm, ngữ điệu)</span>
+          </label>
+          <div class="row-gap">
+            <input id="geminiAudioKeyInput" type="password" class="input" placeholder="Google Gemini API Key (tùy chọn — aistudio.google.com/app/apikey)" />
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>🔊 Giọng đọc giám khảo & Mic</h3>
+          <label class="checkbox-row">
+            <input id="autoSpeakToggle" type="checkbox" checked />
+            <span>Tự động đọc câu hỏi bằng giọng giám khảo</span>
+          </label>
+
+          <label class="field-label" for="voiceSelect">Giọng giám khảo (TTS)</label>
+          <select id="voiceSelect" class="input"></select>
+
+          <div class="slider-row">
+            <label class="field-label" for="speechRate">Tốc độ đọc: <span id="speechRateVal">1.00x</span></label>
+            <input id="speechRate" type="range" min="0.75" max="1.25" step="0.05" value="1.0" />
+          </div>
+
+          <label class="field-label" for="micLangSelect">Ngôn ngữ nhận diện Mic</label>
+          <select id="micLangSelect" class="input">
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="en-AU">English (Australia)</option>
+          </select>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVALUATION REPORT MODAL -->
+  <div id="reportModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="reportModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2>📊 Báo cáo Chấm điểm IELTS Speaking</h2>
+        <div class="modal-header-actions">
+          <button id="btnCopyReport" class="btn-secondary btn-sm">📋 Copy Markdown</button>
+          <button id="btnCloseReport" class="btn-ghost btn-sm" data-close="reportModal">✕ Đóng</button>
+        </div>
+      </div>
+      <div id="reportBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

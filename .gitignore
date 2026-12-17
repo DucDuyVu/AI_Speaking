@@ -1,0 +1,15 @@
+# Environment variables (NEVER push API keys!)
+.env
+.env.local
+.env.*.local
+
+# Personal local practice data
+data/vocab.json
+data/history.json
+
+# Dependencies & build/deploy artifacts
+node_modules/
+.vercel/
+*.log
+.DS_Store
+Thumbs.db

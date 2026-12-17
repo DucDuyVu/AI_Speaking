@@ -1,0 +1,12 @@
+{
+  "name": "ielts-speaking-ai-bot",
+  "version": "1.0.0",
+  "description": "Free multi-LLM IELTS Speaking Voice Coach powered by mnfst/awesome-free-llm-apis",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
